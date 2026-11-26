@@ -8,9 +8,12 @@ import org.springframework.stereotype.Component;
 
 import com.project.Workforce.Management.System.entity.Department;
 import com.project.Workforce.Management.System.entity.Employee;
+import com.project.Workforce.Management.System.entity.Role;
 import com.project.Workforce.Management.System.repository.DepartmentRepository;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -18,6 +21,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -59,9 +63,14 @@ public class ReQEmployeeDTO {
     private String department;
     private Integer projects;
     private Department department11;
-    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
     
    
+    @NotBlank(message = "Password is required")
+    @Size(min = 8, message = "Password must contain at least 8 characters")
+    private String password;
    
 
     // Converts RequestDTO -> Entity
@@ -94,6 +103,8 @@ public class ReQEmployeeDTO {
         emp.setDepartment(dto.getDepartment());
         emp.setProjects(dto.getProjects());
         emp.setDepartment11(dto.getDepartment11());
+        emp.setPassword(dto.getPassword());
+        emp.setRole(dto.getRole());
         
         
         

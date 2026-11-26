@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.project.Workforce.Management.System.ExceptionHandler.EmployeeIdNotFoundException;
@@ -14,6 +15,7 @@ import com.project.Workforce.Management.System.dto.ReQEmployeeDTO;
 import com.project.Workforce.Management.System.dto.ResponseEmployeeDTO;
 import com.project.Workforce.Management.System.entity.Department;
 import com.project.Workforce.Management.System.entity.Employee;
+import com.project.Workforce.Management.System.entity.Role;
 import com.project.Workforce.Management.System.repository.DepartmentRepository;
 import com.project.Workforce.Management.System.repository.EmployeeRepository;
 
@@ -30,28 +32,35 @@ public class EmployeeService {
 	
 	private final DepartmentRepository departmentRepo;
 	
+	private final PasswordEncoder passwordEncoder;
 	
 	
-	public String AddEmployee(ReQEmployeeDTO emp)
-	{
-		Department department = departmentRepo.findById(emp.getDepartment11().getDepartmentId()).orElseThrow(() ->new RuntimeException("Department Not Found"));
-		
-		
-		
-		Employee employee = ReQEmployeeDTO.convert(emp);
-		if(empRepo.existsByEmail(employee.getEmail()))
-		{
-			return "Account Not Created Email Already Exist";
+	
+	public String AddEmployee(ReQEmployeeDTO emp) {
 
-		}
-		
-		employee.setDepartment11(department);
+	    Department department = departmentRepo.findById(
+	            emp.getDepartment11().getDepartmentId()
+	    ).orElseThrow(() -> new RuntimeException("Department Not Found"));
+
+	    Employee employee = ReQEmployeeDTO.convert(emp);
+
+	    if (empRepo.existsByEmail(employee.getEmail())) {
+	        return "Account Not Created Email Already Exist";
+	    }
+
+	    // Encrypt password using BCrypt
+	    employee.setPassword(passwordEncoder.encode(employee.getPassword()));
+
+	    // Assign default role
+	    employee.setRole(Role.EMPLOYEE);
+
+	    employee.setDepartment11(department);
 	    employee.setDep_name(department.getDepartmentName());
-		empRepo.save(employee);
-		return "Account Created Successfully";
-				
+
+	    empRepo.save(employee);
+
+	    return "Account Created Successfully";
 	}
-	
 	@Cacheable(value = "employeesAlll", key = "'all'")
 	public List<Employee> getAll() {
 
