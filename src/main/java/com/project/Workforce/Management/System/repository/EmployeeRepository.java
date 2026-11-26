@@ -17,7 +17,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>{
 	
 	//Query methods 
 	
-	Employee findByEmail(String email);
+      Employee  findByEmail(String email);
 	//this is findBy and existsBy is mainly used for write the Query methods in Spring Data Jpa
 	boolean existsByEmail(String email);
 	
